@@ -130,44 +130,55 @@ impl Component for Chat {
     fn view(&self, ctx: &Context<Self>) -> Html {
         let submit = ctx.link().callback(|_| Msg::SubmitMessage);
 
+
+        let link = ctx.link().clone();
+        let onkeypress = Callback::from(move |e: KeyboardEvent| {
+            if e.key() == "Enter" {
+                link.send_message(Msg::SubmitMessage);
+            }
+        });
+
         html! {
-            <div class="flex w-screen">
-                <div class="flex-none w-56 h-screen bg-gray-100">
-                    <div class="text-xl p-3">{"Users"}</div>
-                    {
-                        self.users.clone().iter().map(|u| {
-                            html!{
-                                <div class="flex m-3 bg-white rounded-lg p-2">
-                                    <div>
-                                        <img class="w-12 h-12 rounded-full" src={u.avatar.clone()} />
+
+            <div class="flex w-full h-full font-sans text-slate-200 bg-slate-900 overflow-hidden">
+                // Sidebar Users
+                <div class="flex-none w-64 h-full bg-slate-800 border-r border-slate-700 shadow-xl">
+                    <div class="text-xl p-5 font-bold border-b border-slate-700 flex items-center">
+                        {"🟢 Online Users"}
+                    </div>
+                    <div class="overflow-y-auto h-full p-2">
+                        {
+                            self.users.clone().iter().map(|u| {
+                                html!{
+                                    <div class="flex items-center m-2 bg-slate-700 rounded-lg p-2 shadow transition hover:bg-slate-600 cursor-pointer">
+                                        <img class="w-10 h-10 rounded-full border-2 border-yellow-500" src={u.avatar.clone()} />
+                                        <div class="ml-3 font-medium">{u.name.clone()}</div>
                                     </div>
-                                    <div class="flex-grow p-3">
-                                        <div class="flex text-xs justify-between">
-                                            <div>{u.name.clone()}</div>
-                                        </div>
-                                    </div>
-                                </div>
-                            }
-                        }).collect::<Html>()
-                    }
+                                }
+                            }).collect::<Html>()
+                        }
+                    </div>
                 </div>
-                <div class="grow h-screen flex flex-col">
-                    <div class="w-full h-14 border-b-2 border-gray-300"><div class="text-xl p-3">{"Chat!"}</div></div>
-                    <div class="w-full grow overflow-auto border-b-2 border-gray-300">
+
+                // Area Chat
+                <div class="grow h-full flex flex-col bg-slate-900">
+                    <div class="w-full h-16 border-b border-slate-700 bg-slate-800 flex items-center px-6 shadow-md shrink-0">
+                        <div class="text-xl font-bold">{"# obrolan rahasia negara"}</div>
+                    </div>
+
+                    <div class="w-full grow overflow-auto p-4 flex flex-col space-y-4">
                         {
                             self.messages.iter().map(|m| {
                                 let user = self.users.iter().find(|u| u.name == m.from);
                                 let avatar = if let Some(u) = user { u.avatar.clone() } else { String::from("") };
                                 html!{
-                                    <div class="flex items-end w-3/6 bg-gray-100 m-8 rounded-tl-lg rounded-tr-lg rounded-br-lg ">
-                                        <img class="w-8 h-8 rounded-full m-3" src={avatar} />
-                                        <div class="p-3">
-                                            <div class="text-sm">
-                                                {m.from.clone()}
-                                            </div>
-                                            <div class="text-xs text-gray-500">
+                                    <div class="flex items-end w-3/4 max-w-2xl bg-slate-800 p-4 rounded-2xl rounded-bl-none shadow-md border border-slate-700">
+                                        <img class="w-10 h-10 rounded-full mr-4" src={avatar} />
+                                        <div class="flex flex-col">
+                                            <div class="text-sm text-yellow-400 font-bold mb-1">{m.from.clone()}</div>
+                                            <div class="text-md text-slate-200">
                                                 if m.message.ends_with(".gif") {
-                                                    <img class="mt-3" src={m.message.clone()}/>
+                                                    <img class="mt-2 rounded-lg max-w-xs" src={m.message.clone()}/>
                                                 } else {
                                                     {m.message.clone()}
                                                 }
@@ -178,10 +189,13 @@ impl Component for Chat {
                             }).collect::<Html>()
                         }
                     </div>
-                    <div class="w-full h-14 flex px-3 items-center">
-                        <input ref={self.chat_input.clone()} type="text" placeholder="Message" class="block w-full py-2 pl-4 mx-3 bg-gray-100 rounded-full outline-none focus:text-gray-700" name="message" required=true />
-                        <button onclick={submit} class="p-3 shadow-sm bg-blue-600 w-10 h-10 rounded-full flex justify-center items-center color-white">
-                            <svg fill="#FFFFFF" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+
+
+                    <div class="w-full h-20 bg-slate-800 border-t border-slate-700 flex px-6 items-center shrink-0">
+
+                        <input {onkeypress} ref={self.chat_input.clone()} type="text" placeholder="Kirimkan pesan bermakna dengan bahasa yang sopan dan ramah..." class="block w-full py-3 px-5 bg-slate-700 text-white rounded-full outline-none focus:ring-2 focus:ring-yellow-500 placeholder-slate-400" name="message" required=true />
+                        <button onclick={submit} class="ml-4 p-3 shadow-lg bg-yellow-500 hover:bg-yellow-400 w-12 h-12 rounded-full flex justify-center items-center transition transform hover:scale-110">
+                            <svg fill="#0f172a" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" class="w-6 h-6">
                                 <path d="M0 0h24v24H0z" fill="none"></path><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"></path>
                             </svg>
                         </button>

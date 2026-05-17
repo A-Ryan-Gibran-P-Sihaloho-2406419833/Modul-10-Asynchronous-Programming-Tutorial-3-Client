@@ -9,6 +9,7 @@ mod services;
 
 use components::chat::Chat;
 use components::login::Login;
+use components::about::About;
 
 pub type User = Rc<UserInner>;
 
@@ -23,6 +24,8 @@ pub enum Route {
     Login,
     #[at("/chat")]
     Chat,
+    #[at("/about")]
+    About,
     #[not_found]
     #[at("/404")]
     NotFound,
@@ -32,6 +35,7 @@ fn switch(routes: &Route) -> Html {
     match routes {
         Route::Login => html! { <Login /> },
         Route::Chat => html! { <Chat /> },
+        Route::About => html! { <About /> },
         Route::NotFound => html! { <h1>{ "404 baby" }</h1> },
     }
 }
